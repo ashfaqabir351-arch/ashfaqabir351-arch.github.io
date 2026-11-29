@@ -107,6 +107,29 @@ h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:22px 0 10px}
 .zm{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;display:grid;place-items:center;padding:16px;cursor:zoom-out}.zm img{max-width:100%;max-height:100%;border-radius:12px}
 .up{display:inline-block;cursor:pointer;text-align:center}
 .c9{background:linear-gradient(135deg,#f5d0fe,#a855f7)}
+.fab{position:fixed;right:12px;bottom:calc(52px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;border:2px solid var(--bd);background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:70;padding:2px;cursor:pointer;transition:transform .15s}
+.fab:hover{transform:scale(1.07)}.fab svg{width:100%;height:100%;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes hop{50%{transform:translateY(-8px) scale(1.08)}}
+.fab[data-m=excited] svg,.botp[data-m=excited] .bh svg{animation:hop .5s 3}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bbl{position:fixed;right:12px;bottom:calc(122px + env(safe-area-inset-bottom,0px));max-width:230px;background:var(--card);border:1px solid var(--bd);border-radius:16px 16px 4px 16px;padding:10px 12px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.2);z-index:70;cursor:pointer;animation:up .3s both}
+.botp{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;height:min(80vh,660px);background:var(--bg);border:1px solid var(--bd);border-radius:22px 22px 0 0;z-index:95;display:none;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.35);padding-bottom:env(safe-area-inset-bottom,0px)}
+.botp.open{display:flex;animation:up .25s both}
+.bh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd)}.bh svg{width:46px;height:46px;flex:none}.bt{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.bx{border:0;background:var(--card);color:var(--tx);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px}
+.bm{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.mg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.5;word-wrap:break-word}
+.mg.b{background:var(--card);border:1px solid var(--bd);align-self:flex-start;border-bottom-left-radius:4px}
+.mg.u{background:var(--pr);color:var(--prt);align-self:flex-end;border-bottom-right-radius:4px}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--mu);animation:pulse 1s infinite}.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+.bc{display:flex;gap:6px;padding:6px 12px;overflow-x:auto}.bc .chip{white-space:nowrap;flex:none}
+.bi{display:flex;gap:8px;padding:8px 12px}.bi input{margin:0}.bi .btn{flex:none}
+.bf{padding:0 14px 8px;text-align:center;font-size:12px}
+.w{padding-bottom:120px}
+@media (prefers-reduced-motion:reduce){.fab svg,.eye,.bh svg{animation:none!important}}
+
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="config.js"></script></head><body><div class="w" id="app"></div><button id="ib" class="btn" style="display:none;position:fixed;left:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60">⬇️ Install app</button>
 <div class="wm">Made by <b>Ashfaq</b></div>
 <script>
@@ -338,7 +361,7 @@ function addQ(){AT=[];A.innerHTML=`<h1>Add Questions</h1><div class="mu">Saved o
 <div id="mf"><label>Question</label><textarea id="aq" rows="2"></textarea><label>Options A–D</label><input id="o0" placeholder="A"><input id="o1" placeholder="B"><input id="o2" placeholder="C"><input id="o3" placeholder="D"><label>Correct option</label><select id="ak"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
 <div id="cf" style="display:none" oninput="$('tot').textContent='Total: '+[0,1,2,3].reduce((a,i)=>a+(+$('pm'+i).value||0),0)+' marks'"><label>Stem (উদ্দীপক)</label><textarea id="st" rows="3"></textarea>${["ক","খ","গ","ঘ"].map((l,i)=>`<div class="row"><div style="flex:3"><label>${l}) question</label><input id="pq${i}"></div><div><label>Marks</label><input id="pm${i}" type="number" min="0" step="0.5" value="${[1,2,3,4][i]}"></div></div><label>${l}) model answer</label><input id="pa${i}">`).join("")}<div class="tag" id="tot" style="display:inline-block;margin-top:8px">Total: 10 marks</div></div>
 <div style="margin-top:14px"><label>📎 Attach image / PDF (optional)</label><div class="row" style="flex-wrap:wrap;margin-top:6px"><label class="btn g up">📁 Upload<input type="file" hidden multiple accept="image/*,application/pdf,text/plain" onchange="addFiles(this.files);this.value=''"></label><label class="btn g up">📷 Camera<input type="file" hidden accept="image/*" capture="environment" onchange="addFiles(this.files);this.value=''"></label><button class="btn g" onclick="pasteBtn()">📋 Paste image</button><button class="btn" onclick="aqAI()">🤖 Read with Google AI</button></div><div class="mu" style="margin-top:6px">Tip: copy a question from a website, click a text box and paste. Screenshots can be pasted here too.</div><div id="atl" class="thumbs"></div><div class="mu" id="aqst" style="margin-top:6px"></div>
-<div class="card" style="margin-top:10px"><b>🔤 Text → Question</b><div class="mu">Attach photos/PDF above, or paste any text here. Extract the text, fix it if needed, then turn it into a question.</div><textarea id="xt" rows="6" placeholder="Extracted or pasted text appears here…"></textarea><div class="row" style="flex-wrap:wrap"><button class="btn g" onclick="xtOCR()">🔤 Extract text from images</button><button class="btn" onclick="xtMake()">✨ Make question</button></div><div class="mu" id="xst" style="margin-top:6px"></div></div></div>
+<div class="card" style="margin-top:10px"><b>🔤 Text → Question</b><div class="mu">Attach photos/PDF above, or paste any text here. Extract the text, fix it if needed, then turn it into a question.</div><textarea id="xt" rows="6" placeholder="Extracted or pasted text appears here…"></textarea><div class="row" style="flex-wrap:wrap"><button class="btn" onclick="xtAI()">🤖 Extract text (accurate)</button><button class="btn g" onclick="xtOCR()">🔤 Free reader</button><button class="btn" onclick="xtMake()">✨ Make question</button></div><div class="mu" id="xst" style="margin-top:6px"></div></div></div>
 <br><button class="btn" onclick="saveQ()">Save question</button> <button class="btn g" onclick="home()">Back</button></div><p class="mu">Your saved questions: ${U.length} · <a href="#" onclick="manage();return false" style="color:var(--pr)">Manage / remove questions</a></p>`}
 function saveQ(){const t=$("at").value,b=$("ab").value.trim(),o={s:$("as").value,t,c:$("ac").value,b:b||"Custom"};
 if(t=="mcq"){o.q=$("aq").value.trim();o.o=[0,1,2,3].map(i=>$("o"+i).value.trim());o.a=+$("ak").value;if((!o.q&&!AT.length)||o.o.some(x=>!x))return alert("Fill in the question and all four options.")}
@@ -358,9 +381,9 @@ const H0=home;
 home=function(){if(hs){hs=false;skip=true;try{history.back()}catch(e){}setTimeout(()=>{if(skip){skip=false;H0()}},300);return}return H0.apply(this,arguments)};
 ["go","importUI","manage","addQ","prog"].forEach(n=>{const f=window[n];if(typeof f=="function")window[n]=function(){pushH();return f.apply(this,arguments)}});
 addEventListener("popstate",()=>{
-if(skip){skip=false;hs=false;clearInterval(T);H0();return}
+if(skip){skip=false;hs=false;if(botQuiet){botQuiet=false;return}clearInterval(T);H0();return}
 hs=false;
-const z=document.querySelector(".zm");if(z){z.remove();pushH();return}
+const z=document.querySelector(".zm");if(z){z.remove();pushH();return}if(botClose()){if(botHad)pushH();return}
 if(E&&!E.done&&!E.inst&&E.left&&!confirm("Leave this exam? Your progress will be lost.")){pushH();return}
 clearInterval(T);H0()});
 let TL=null;
@@ -412,6 +435,76 @@ async function xtOCR(){const st=$("xst");if(!AT.length)return alert("Attach a ph
 try{const out=await ocrCore(AT.map(a=>a.h||a.d),st);if(out){const x=$("xt");x.value=(x.value?x.value+"\n":"")+out}st.textContent=out?"✅ Text extracted. Bangla reading is not perfect, so check and fix the text, then press “Make question”.":"No text found. Try a clearer, straighter photo with good light."}
 catch(e){st.textContent="⚠️ Couldn't read the images. Check your internet connection (needed the first time) and try again."}}
 async function ocrRun(list,ta,st){try{const out=await ocrCore(list,st);if(out)ta.value=(ta.value?ta.value+"\n":"")+out;return out}catch(x){return ""}}
+const TXP="Transcribe ALL the text in the attached image(s) exactly as written, in reading order. The text is Bangla (বাংলা) and/or English. Do not translate, summarise, correct or explain anything. Keep question numbers, option labels (ক খ গ ঘ / A B C D), line breaks and maths symbols. Write maths in plain text (x², √, a/b). Separate different images with a blank line. If a word is unreadable write [?]. Output only the text.";
+async function gemText(prompt,imgs,signal){
+if(window.AI_PROXY){const r=await fetch(window.AI_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,images:imgs,text:true}),signal});if(!r.ok){let m="";try{m=(await r.json()).error}catch(e){}throw{code:r.status==429?"proxylimit":"http",message:m}}return((await r.json()).text||"").trim()}
+const parts=[{text:prompt},...imgs.map(d=>({inlineData:{mimeType:"image/jpeg",data:d.split(",")[1]}}))];
+const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(GM())+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":GK()},body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{temperature:0.1}}),signal});
+if(!r.ok){let m="";try{m=(await r.json()).error.message}catch(e){}throw{code:r.status==429?"rate":(r.status==401||r.status==403||/API key/i.test(m))?"auth":r.status==404?"model":"http",message:m}}
+const j=await r.json();return((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||"").join("").trim()}
+async function xtAI(){const st=$("xst");if(!AT.length)return alert("Attach a photo or PDF first (Upload, Camera or Paste image).");if(!ensureKey())return;
+try{st.textContent="⏳ Google AI is reading the text… please wait.";const imgs=[];for(const a of AT)imgs.push(await rd(await aiBlob(a.h||a.d)));
+let out="";for(let i=0;i<imgs.length;i+=6){st.textContent="⏳ Google AI is reading"+(imgs.length>6?" (images "+(i+1)+"-"+Math.min(i+6,imgs.length)+" of "+imgs.length+")":"")+"…";out+=(out?"\n\n":"")+await gemText(TXP,imgs.slice(i,i+6))}
+if(!out){st.textContent="No text found. Try a clearer photo.";return}
+const x=$("xt");x.value=(x.value?x.value+"\n":"")+out;st.textContent="✅ Text extracted by Google AI. Quickly check it, then press “Make question”."}
+catch(e){st.textContent="⚠️ "+aiErr(e);if(LIM(e)){st.textContent+=" Switching to the free reader (less accurate for Bangla)…";await xtOCR()}}}
+const S0='stroke="#1f2937" stroke-width="2.6" stroke-linecap="round" fill="none"';
+const BR=(a,b,c,d)=>`<path d="M${a} ${b} L${c} ${d}" ${S0}/>`;
+const FE=(ry,dx=0,dy=0)=>`<ellipse class="eye" cx="${36+dx}" cy="${50+dy}" rx="5" ry="${ry}" fill="#1f2937"/><ellipse class="eye" cx="${64+dx}" cy="${50+dy}" rx="5" ry="${ry}" fill="#1f2937"/><circle cx="${37.5+dx}" cy="${47.5+dy}" r="1.7" fill="#fff"/><circle cx="${65.5+dx}" cy="${47.5+dy}" r="1.7" fill="#fff"/>`;
+const CH='<circle cx="27" cy="63" r="5" fill="#fb7185" opacity=".4"/><circle cx="73" cy="63" r="5" fill="#fb7185" opacity=".4"/>';
+const FACE={
+happy:FE(6)+BR(29,41,42,39)+BR(58,39,71,41)+`<path d="M34 68 Q50 83 66 68" ${S0}/>`+CH,
+excited:FE(8)+BR(28,37,42,34)+BR(58,34,72,37)+'<path d="M33 66 Q50 94 67 66 Z" fill="#7f1d1d"/><path d="M41 78 Q50 86 59 78 Q50 74 41 78Z" fill="#fb7185"/>'+CH+'<path d="M84 20 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#f59e0b"/>',
+proud:`<path d="M29 53 Q36 43 43 53" ${S0}/><path d="M57 53 Q64 43 71 53" ${S0}/>`+BR(29,40,42,38)+BR(58,38,71,40)+'<path d="M32 67 Q50 87 68 67 Z" fill="#fff" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>'+CH,
+thinking:FE(6,3,-2)+BR(29,41,42,40)+BR(58,34,71,37)+`<path d="M41 72 Q52 68 62 73" ${S0}/>`+'<circle cx="80" cy="32" r="2.5" fill="#9ca3af"/><circle cx="86" cy="24" r="3.5" fill="#9ca3af"/>',
+concerned:FE(6,0,1)+BR(29,43,42,37)+BR(58,37,71,43)+`<path d="M37 76 Q50 66 63 76" ${S0}/>`+'<path d="M78 36 Q83 45 78 48 Q73 45 78 36Z" fill="#60a5fa"/>',
+surprised:FE(8.5)+BR(28,35,42,33)+BR(58,33,72,35)+'<ellipse cx="50" cy="75" rx="6" ry="8" fill="#7f1d1d"/>',
+sleepy:`<path d="M30 52 L42 52" ${S0}/><path d="M58 52 L70 52" ${S0}/>`+BR(29,43,42,42)+BR(58,42,71,43)+`<path d="M44 74 Q50 78 56 74" ${S0}/>`+'<text x="76" y="32" font-size="12" fill="#6b7280" font-weight="700">z</text><text x="84" y="22" font-size="9" fill="#6b7280" font-weight="700">z</text>'};
+const MLAB={happy:"Happy to help 😊",excited:"Excited! 🎉",proud:"Proud of you 👏",thinking:"Thinking… 🤔",concerned:"Here for you 💙",surprised:"Oh! 😮",sleepy:"Sleepy 😴"};
+const faceHTML=id=>`<svg class="botface" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g${id}" cx="40%" cy="35%"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fbbf24"/></radialGradient></defs><circle cx="50" cy="56" r="41" fill="url(#g${id})" stroke="#f59e0b" stroke-width="1.5"/><path d="M18 24 L50 10 L82 24 L50 38 Z" fill="#4f46e5"/><path d="M18 24 V38" stroke="#f59e0b" stroke-width="2"/><circle cx="18" cy="40" r="3" fill="#f59e0b"/><g class="bfx">${FACE.happy}</g></svg>`;
+const TIPS=["Study in 25-minute blocks with a 5-minute break. It keeps your focus fresh. ⏱️","বোর্ড প্রশ্ন সমাধানের সময় ঘড়ি ধরে বসো, পরীক্ষার মতো অভ্যাস তৈরি হবে। ⏳","Review the MCQs you got wrong on the same day. Mistakes you understand turn into marks. ✅","সূত্র ও রাসায়নিক বিক্রিয়া একটা খাতায় লিখে রাখো, পরীক্ষার আগে চোখ বুলাও। 📒","Sleep 7-8 hours before an exam. A rested brain remembers much more. 😴","CQ-তে ক, খ, গ, ঘ-এর মার্কস অনুযায়ী উত্তর দাও। ছোট প্রশ্নে বেশি লিখে সময় নষ্ট করো না। ✍️","Teach a topic out loud as if to a friend. Where you get stuck is what to revise. 🗣️","প্রতিদিন অন্তত ১০টি MCQ অনুশীলন করো। ছোট অভ্যাস বড় ফল আনে। 🌱"];
+const MOTIV=["You get better every time you practise. Keep going! 🌟","ভুল করা মানে শেখা। প্রতিটি ভুল তোমাকে সঠিক উত্তরের কাছে নিয়ে যাচ্ছে। 💪","Small steps every day beat a big rush the night before. You've got this! 🚀","তুমি পারবে। আজ একটু বেশি চেষ্টা করো, কাল সহজ লাগবে। 🌈"];
+const BOK=Object.keys(FACE);let BH=[],BMOOD="happy",btm=null,bbt=null,bp=false,botHad=false,botQuiet=false,bGreeted=false;
+const bfmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+function setMood(m){if(!FACE[m])m="happy";BMOOD=m;document.querySelectorAll(".bfx").forEach(g=>g.innerHTML=FACE[m]);const f=$("bfab"),p=$("botp"),l=$("bmood");if(f)f.dataset.m=m;if(p)p.dataset.m=m;if(l)l.textContent=MLAB[m]}
+function botMood(m,hold){setMood(m);clearTimeout(btm);if(!hold)btm=setTimeout(()=>setMood("happy"),7000)}
+function bubble(t){const b=$("bbl");if(!b||$("botp").classList.contains("open"))return;b.textContent=t;b.style.display="block";clearTimeout(bbt);bbt=setTimeout(()=>b.style.display="none",8000)}
+function addMsg(r,t){BH.push({r,t});const m=$("bmsg");m.insertAdjacentHTML("beforeend",`<div class="mg ${r}">${bfmt(t)}</div>`);m.scrollTop=m.scrollHeight}
+function typing(on){const m=$("bmsg");let d=$("btyp");if(on&&!d){m.insertAdjacentHTML("beforeend",'<div class="mg b dots" id="btyp"><span></span><span></span><span></span></div>');m.scrollTop=m.scrollHeight}else if(!on&&d)d.remove()}
+function botOpen(){$("bbl").style.display="none";botHad=hs;if(!hs){pushH();bp=true}else bp=false;$("botp").classList.add("open");
+if(!bGreeted){bGreeted=true;addMsg("b","Hi! I'm **Studybuddy** 👋 Ask me a study question, or tap a button below for tips, a study plan or advice on your results.");botMood("excited")}else botMood("happy")}
+function botClose(){const p=$("botp");if(p&&p.classList.contains("open")){p.classList.remove("open");bp=false;return true}return false}
+function botX(){if(!botClose())return;if(!botHad){botQuiet=true;skip=true;try{history.back()}catch(e){}setTimeout(()=>{skip=false;botQuiet=false},500)}}
+function botPrompt(q){const l=(H.log||[]).slice(0,8).map(x=>x.t+" "+x.sc+"/"+x.n+" ("+x.d+")").join("; ")||"no exams taken yet";
+const hist=BH.slice(-9,-1).map(m=>(m.r=="u"?"Student: ":"Studybuddy: ")+m.t.slice(0,500)).join("\n");
+return `You are "Studybuddy", a friendly study bot inside an exam-practice app for HSC (Class XI-XII, Bangladesh) science students. Subjects: Bangla, English, ICT, Higher Math 1st and 2nd paper, Biology 1st and 2nd paper, Chemistry 1st and 2nd paper, Physics 1st and 2nd paper.
+Help with explaining concepts, answering study questions, study plans, exam technique and motivation.
+Rules: reply in the language the student writes in (Bangla, English or mixed). Be warm and concise (under 120 words unless they ask for detail). For maths and science show short steps in plain text (x², √, a/b). If you are not sure, say so. Never invent facts or claim something is a past board question. If the student seems very stressed or hopeless, be kind and suggest talking to a parent, teacher or friend they trust. Do not help cheat in a live exam.
+Choose a facial expression that fits your reply.
+Return ONLY JSON: {"reply":"...","mood":"happy|excited|proud|thinking|concerned|surprised|sleepy"}
+Student's recent results: ${l}.
+Conversation so far:
+${hist||"(none)"}
+Student: ${q}`}
+async function botSend(txt){txt=(txt||$("bin").value||"").trim();if(!txt)return;$("bin").value="";addMsg("u",txt.slice(0,1500));
+if(!(window.AI_PROXY||GK())&&!ensureKey()){addMsg("b","I need Google AI to answer questions. Tap 💡 Study tip or 💪 Motivate me for free tips, or add your key and ask again.");botMood("concerned");return}
+botMood("thinking",true);typing(true);
+try{let r=await gem(botPrompt(txt.slice(0,1500)),[]);if(Array.isArray(r))r=r[0];typing(false);const rp=String((r&&r.reply)||"").trim()||"Hmm, I couldn't find an answer. Try asking in a different way.";addMsg("b",rp);botMood(BOK.includes(r&&r.mood)?r.mood:"happy")}
+catch(e){typing(false);addMsg("b","⚠️ "+aiErr(e));botMood("concerned")}}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function botChip(k){if(k=="tip"){addMsg("u","💡 Study tip");addMsg("b",rnd(TIPS));botMood("happy")}
+else if(k=="mot"){addMsg("u","💪 Motivate me");addMsg("b",rnd(MOTIV));botMood("proud")}
+else if(k=="prog")botSend("Look at my recent results and give me advice on what to improve.");
+else if(k=="plan")botSend("Make me a simple 1-week study plan for HSC science, about 2-3 hours a day.");
+else{$("bin").value="Explain: ";$("bin").focus()}}
+function botReact(p){const m=p>=.8?"excited":p>=.5?"proud":"concerned";botMood(m);bubble(p>=.8?"Fantastic score! 🎉":p>=.5?"Good job! Let's aim even higher next time. 👍":"Don't worry, every mistake is practice. Want some advice? 💪")}
+document.body.insertAdjacentHTML("beforeend",`<button id="bfab" class="fab" data-m="happy" aria-label="Open study bot" onclick="botOpen()">${faceHTML("a")}</button><div id="bbl" class="bbl" style="display:none" onclick="botOpen()"></div>
+<div id="botp" class="botp" data-m="happy" role="dialog" aria-label="Study bot"><div class="bh">${faceHTML("b")}<div class="bt"><b>Studybuddy</b><span id="bmood" class="mu">${MLAB.happy}</span></div><button class="bx" onclick="botX()" aria-label="Close">✕</button></div>
+<div id="bmsg" class="bm"></div>
+<div class="bc"><button class="chip" onclick="botChip('tip')">💡 Study tip</button><button class="chip" onclick="botChip('prog')">📈 My progress advice</button><button class="chip" onclick="botChip('plan')">🗓️ Study plan</button><button class="chip" onclick="botChip('exp')">📚 Explain a topic</button><button class="chip" onclick="botChip('mot')">💪 Motivate me</button></div>
+<div class="bi"><input id="bin" placeholder="Ask me about your studies…" onkeydown="if(event.key==='Enter')botSend()"><button class="btn" onclick="botSend()">Send</button></div>
+<div class="mu bf">AI can make mistakes. Check important answers with your book or teacher.</div></div>`);
+{const f0=finish;let lastL=(H.log||[])[0];finish=function(){const r=f0.apply(this,arguments);try{const l=(H.log||[])[0];if(l&&l!==lastL){lastL=l;botReact(l.sc/l.n)}}catch(e){}return r}}
 try{const t=localStorage.getItem("th");if(t)document.documentElement.dataset.theme=t}catch(e){}
 function theme(){const r=document.documentElement,c=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=c=="dark"?"light":"dark";r.dataset.theme=n;try{localStorage.setItem("th",n)}catch(e){}}
 </script>
