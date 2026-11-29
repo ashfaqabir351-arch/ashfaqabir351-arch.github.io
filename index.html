@@ -128,7 +128,24 @@ h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:22px 0 10px}
 .bi{display:flex;gap:8px;padding:8px 12px}.bi input{margin:0}.bi .btn{flex:none}
 .bf{padding:0 14px 8px;text-align:center;font-size:12px}
 .w{padding-bottom:120px}
-@media (prefers-reduced-motion:reduce){.fab svg,.eye,.bh svg{animation:none!important}}
+.bfxl{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}
+.pt{position:fixed;font-size:20px;opacity:0;animation:fly 1.5s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(40deg) scale(1.2)}}
+.botface.chg{animation:pop .3s}@keyframes pop{50%{transform:scale(1.14)}}
+.fab[data-m=laugh] svg,.botp[data-m=laugh] .bh svg{animation:shake .25s 4}
+@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.fab[data-m=love] svg,.botp[data-m=love] .bh svg{animation:beat .6s 3}
+@keyframes beat{50%{transform:scale(1.12)}}
+.fab[data-m=confused] svg,.botp[data-m=confused] .bh svg{animation:wob 1s 2}
+@keyframes wob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.fab[data-m=sleepy] svg{animation-duration:6s}
+.fab.wig svg{animation:hop .5s 3}
+.mg.card{width:92%;max-width:92%}.mg.card .opt{font-size:15px;padding:10px 12px}
+.rx{display:flex;gap:6px;margin-top:8px;align-items:center;font-size:13px;color:var(--mu)}.rx button{border:1px solid var(--bd);background:var(--bg);border-radius:999px;padding:2px 9px;cursor:pointer;font-size:14px}
+.chart{width:100%;height:auto;color:var(--tx);margin:6px 0}.bar{cursor:pointer}.bar rect{transform-box:fill-box;transform-origin:bottom;animation:grow .6s both}
+@keyframes grow{from{transform:scaleY(0)}}
+.bface{cursor:pointer;flex:none;line-height:0}.bface:active svg{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){.fab svg,.eye,.bh svg,.pt,.bar rect,.botface{animation:none!important}}
 
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="config.js"></script></head><body><div class="w" id="app"></div><button id="ib" class="btn" style="display:none;position:fixed;left:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60">⬇️ Install app</button>
 <div class="wm">Made by <b>Ashfaq</b></div>
@@ -450,29 +467,53 @@ const x=$("xt");x.value=(x.value?x.value+"\n":"")+out;st.textContent="✅ Text e
 catch(e){st.textContent="⚠️ "+aiErr(e);if(LIM(e)){st.textContent+=" Switching to the free reader (less accurate for Bangla)…";await xtOCR()}}}
 const S0='stroke="#1f2937" stroke-width="2.6" stroke-linecap="round" fill="none"';
 const BR=(a,b,c,d)=>`<path d="M${a} ${b} L${c} ${d}" ${S0}/>`;
-const FE=(ry,dx=0,dy=0)=>`<ellipse class="eye" cx="${36+dx}" cy="${50+dy}" rx="5" ry="${ry}" fill="#1f2937"/><ellipse class="eye" cx="${64+dx}" cy="${50+dy}" rx="5" ry="${ry}" fill="#1f2937"/><circle cx="${37.5+dx}" cy="${47.5+dy}" r="1.7" fill="#fff"/><circle cx="${65.5+dx}" cy="${47.5+dy}" r="1.7" fill="#fff"/>`;
+const EH=(dx,dy)=>`<circle cx="${37.5+dx}" cy="${47.5+dy}" r="1.7" fill="#fff"/><circle cx="${65.5+dx}" cy="${47.5+dy}" r="1.7" fill="#fff"/>`;
+const EY=(ry,dx=0,dy=0)=>`<g class="ey"><ellipse class="eye" cx="${36+dx}" cy="${50+dy}" rx="5" ry="${ry}" fill="#1f2937"/><ellipse class="eye" cx="${64+dx}" cy="${50+dy}" rx="5" ry="${ry}" fill="#1f2937"/>${EH(dx,dy)}</g>`;
 const CH='<circle cx="27" cy="63" r="5" fill="#fb7185" opacity=".4"/><circle cx="73" cy="63" r="5" fill="#fb7185" opacity=".4"/>';
-const FACE={
-happy:FE(6)+BR(29,41,42,39)+BR(58,39,71,41)+`<path d="M34 68 Q50 83 66 68" ${S0}/>`+CH,
-excited:FE(8)+BR(28,37,42,34)+BR(58,34,72,37)+'<path d="M33 66 Q50 94 67 66 Z" fill="#7f1d1d"/><path d="M41 78 Q50 86 59 78 Q50 74 41 78Z" fill="#fb7185"/>'+CH+'<path d="M84 20 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#f59e0b"/>',
-proud:`<path d="M29 53 Q36 43 43 53" ${S0}/><path d="M57 53 Q64 43 71 53" ${S0}/>`+BR(29,40,42,38)+BR(58,38,71,40)+'<path d="M32 67 Q50 87 68 67 Z" fill="#fff" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>'+CH,
-thinking:FE(6,3,-2)+BR(29,41,42,40)+BR(58,34,71,37)+`<path d="M41 72 Q52 68 62 73" ${S0}/>`+'<circle cx="80" cy="32" r="2.5" fill="#9ca3af"/><circle cx="86" cy="24" r="3.5" fill="#9ca3af"/>',
-concerned:FE(6,0,1)+BR(29,43,42,37)+BR(58,37,71,43)+`<path d="M37 76 Q50 66 63 76" ${S0}/>`+'<path d="M78 36 Q83 45 78 48 Q73 45 78 36Z" fill="#60a5fa"/>',
-surprised:FE(8.5)+BR(28,35,42,33)+BR(58,33,72,35)+'<ellipse cx="50" cy="75" rx="6" ry="8" fill="#7f1d1d"/>',
-sleepy:`<path d="M30 52 L42 52" ${S0}/><path d="M58 52 L70 52" ${S0}/>`+BR(29,43,42,42)+BR(58,42,71,43)+`<path d="M44 74 Q50 78 56 74" ${S0}/>`+'<text x="76" y="32" font-size="12" fill="#6b7280" font-weight="700">z</text><text x="84" y="22" font-size="9" fill="#6b7280" font-weight="700">z</text>'};
-const MLAB={happy:"Happy to help 😊",excited:"Excited! 🎉",proud:"Proud of you 👏",thinking:"Thinking… 🤔",concerned:"Here for you 💙",surprised:"Oh! 😮",sleepy:"Sleepy 😴"};
-const faceHTML=id=>`<svg class="botface" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g${id}" cx="40%" cy="35%"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fbbf24"/></radialGradient></defs><circle cx="50" cy="56" r="41" fill="url(#g${id})" stroke="#f59e0b" stroke-width="1.5"/><path d="M18 24 L50 10 L82 24 L50 38 Z" fill="#4f46e5"/><path d="M18 24 V38" stroke="#f59e0b" stroke-width="2"/><circle cx="18" cy="40" r="3" fill="#f59e0b"/><g class="bfx">${FACE.happy}</g></svg>`;
+const HEART=(x,y)=>`<path d="M${x} ${y+7} C${x-11} ${y-1} ${x-8} ${y-10} ${x} ${y-5} C${x+8} ${y-10} ${x+11} ${y-1} ${x} ${y+7}Z" fill="#ef4444"/>`;
+const F={
+happy:{e:EY(6),b:BR(29,41,42,39)+BR(58,39,71,41),m:`<path d="M34 68 Q50 83 66 68" ${S0}/>`,x:CH},
+excited:{e:EY(8),b:BR(28,37,42,34)+BR(58,34,72,37),m:'<path d="M33 66 Q50 94 67 66 Z" fill="#7f1d1d"/><path d="M41 78 Q50 86 59 78 Q50 74 41 78Z" fill="#fb7185"/>',x:CH+'<path d="M86 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#f59e0b"/>'},
+proud:{e:`<path d="M29 53 Q36 43 43 53" ${S0}/><path d="M57 53 Q64 43 71 53" ${S0}/>`,b:BR(29,40,42,38)+BR(58,38,71,40),m:'<path d="M32 67 Q50 87 68 67 Z" fill="#fff" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>',x:CH},
+thinking:{e:EY(6,3,-2),b:BR(29,41,42,40)+BR(58,34,71,37),m:`<path d="M41 72 Q52 68 62 73" ${S0}/>`,x:'<circle cx="82" cy="34" r="2.5" fill="#9ca3af"/><circle cx="88" cy="26" r="3.5" fill="#9ca3af"/>'},
+concerned:{e:EY(6,0,1),b:BR(29,43,42,37)+BR(58,37,71,43),m:`<path d="M37 76 Q50 66 63 76" ${S0}/>`,x:'<path d="M78 36 Q83 45 78 48 Q73 45 78 36Z" fill="#60a5fa"/>'},
+surprised:{e:EY(8.5),b:BR(28,35,42,33)+BR(58,33,72,35),m:'<ellipse cx="50" cy="75" rx="6" ry="8" fill="#7f1d1d"/>',x:''},
+sleepy:{e:`<path d="M30 52 L42 52" ${S0}/><path d="M58 52 L70 52" ${S0}/>`,b:BR(29,43,42,42)+BR(58,42,71,43),m:`<path d="M44 74 Q50 78 56 74" ${S0}/>`,x:'<text x="76" y="34" font-size="12" fill="#6b7280" font-weight="700">z</text><text x="84" y="24" font-size="9" fill="#6b7280" font-weight="700">z</text>'},
+laugh:{e:`<path d="M29 54 Q36 44 43 54" ${S0}/><path d="M57 54 Q64 44 71 54" ${S0}/>`,b:BR(28,38,42,35)+BR(58,35,72,38),m:'<path d="M30 63 Q50 100 70 63 Z" fill="#7f1d1d" stroke="#1f2937" stroke-width="2" stroke-linejoin="round"/><path d="M40 80 Q50 88 60 80 Q50 74 40 80Z" fill="#fb7185"/>',x:CH+'<path d="M24 58 Q19 66 25 69 Q29 64 24 58Z" fill="#60a5fa"/><path d="M76 58 Q81 66 75 69 Q71 64 76 58Z" fill="#60a5fa"/>'},
+love:{e:HEART(36,50)+HEART(64,50),b:BR(29,38,42,37)+BR(58,37,71,38),m:`<path d="M38 69 Q50 80 62 69" ${S0}/>`,x:CH},
+wink:{e:`<g class="ey"><ellipse class="eye" cx="36" cy="50" rx="5" ry="6" fill="#1f2937"/><circle cx="37.5" cy="47.5" r="1.7" fill="#fff"/></g><path d="M57 52 Q64 45 71 52" ${S0}/>`,b:BR(29,41,42,39)+BR(58,36,71,36),m:`<path d="M35 68 Q52 84 68 65" ${S0}/>`,x:CH},
+confused:{e:`<g class="ey"><ellipse class="eye" cx="36" cy="50" rx="5" ry="6.5" fill="#1f2937"/><ellipse class="eye" cx="64" cy="51" rx="4" ry="4.5" fill="#1f2937"/><circle cx="37.5" cy="47.5" r="1.7" fill="#fff"/></g>`,b:BR(29,35,42,38)+BR(58,41,71,35),m:`<path d="M38 74 Q44 68 50 74 T62 74" ${S0}/>`,x:'<text x="76" y="30" font-size="16" fill="#6b7280" font-weight="700">?</text>'},
+cool:{e:'<rect x="24" y="43" width="22" height="14" rx="4" fill="#111827"/><rect x="54" y="43" width="22" height="14" rx="4" fill="#111827"/><path d="M46 47 H54" stroke="#111827" stroke-width="2.5"/><path d="M28 46 L34 46 M58 46 L64 46" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/>',b:'',m:`<path d="M36 70 Q50 80 66 67" ${S0}/>`,x:''},
+determined:{e:EY(5),b:BR(28,36,43,41)+BR(57,41,72,36),m:`<path d="M42 72 Q50 75 58 72" ${S0}/>`,x:'<path d="M80 30 l4 -4 M84 36 h6 M80 42 l4 4" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>'}};
+const TALK=['<path d="M38 70 Q50 86 62 70 Z" fill="#7f1d1d"/>','<ellipse cx="50" cy="73" rx="7" ry="4.5" fill="#7f1d1d"/>',`<path d="M40 72 Q50 77 60 72" ${S0}/>`];
+const MLAB={happy:"Happy to help 😊",excited:"Excited! 🎉",proud:"Proud of you 👏",thinking:"Thinking… 🤔",concerned:"Here for you 💙",surprised:"Oh! 😮",sleepy:"Sleepy 😴",laugh:"Haha! 😂",love:"Love it! 😍",wink:"Wink 😉",confused:"Hmm, confused 😵‍💫",cool:"Feeling cool 😎",determined:"Let's do this! 🔥"};
+const FXM={excited:["🎉","🎊","✨"],proud:["⭐","✨"],love:["❤️","💖","💕"],laugh:["😂","✨"],confused:["❓","❔"],sleepy:["💤"],surprised:["❗","✨"],cool:["✨","😎"],determined:["🔥","💪"],wink:["✨","💫"]};
+const faceHTML=id=>`<svg class="botface" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g${id}" cx="40%" cy="35%"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fbbf24"/></radialGradient></defs><circle cx="50" cy="56" r="41" fill="url(#g${id})" stroke="#f59e0b" stroke-width="1.5"/><path d="M18 24 L50 10 L82 24 L50 38 Z" fill="#4f46e5"/><path d="M18 24 V38" stroke="#f59e0b" stroke-width="2"/><circle cx="18" cy="40" r="3" fill="#f59e0b"/><g class="bfx"></g></svg>`;
 const TIPS=["Study in 25-minute blocks with a 5-minute break. It keeps your focus fresh. ⏱️","বোর্ড প্রশ্ন সমাধানের সময় ঘড়ি ধরে বসো, পরীক্ষার মতো অভ্যাস তৈরি হবে। ⏳","Review the MCQs you got wrong on the same day. Mistakes you understand turn into marks. ✅","সূত্র ও রাসায়নিক বিক্রিয়া একটা খাতায় লিখে রাখো, পরীক্ষার আগে চোখ বুলাও। 📒","Sleep 7-8 hours before an exam. A rested brain remembers much more. 😴","CQ-তে ক, খ, গ, ঘ-এর মার্কস অনুযায়ী উত্তর দাও। ছোট প্রশ্নে বেশি লিখে সময় নষ্ট করো না। ✍️","Teach a topic out loud as if to a friend. Where you get stuck is what to revise. 🗣️","প্রতিদিন অন্তত ১০টি MCQ অনুশীলন করো। ছোট অভ্যাস বড় ফল আনে। 🌱"];
 const MOTIV=["You get better every time you practise. Keep going! 🌟","ভুল করা মানে শেখা। প্রতিটি ভুল তোমাকে সঠিক উত্তরের কাছে নিয়ে যাচ্ছে। 💪","Small steps every day beat a big rush the night before. You've got this! 🚀","তুমি পারবে। আজ একটু বেশি চেষ্টা করো, কাল সহজ লাগবে। 🌈"];
-const BOK=Object.keys(FACE);let BH=[],BMOOD="happy",btm=null,bbt=null,bp=false,botHad=false,botQuiet=false,bGreeted=false;
+const BOK=Object.keys(F),rnd=a=>a[Math.floor(Math.random()*a.length)];
+let BH=[],BMOOD="happy",btm=null,bbt=null,bp=false,botHad=false,botQuiet=false,bGreeted=false,TF=null,TALKI=null,LK=[0,0],lastAct=Date.now(),POKES=[],CT=[],QZ={n:0,ok:0},QQ={},QN=0;
 const bfmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
-function setMood(m){if(!FACE[m])m="happy";BMOOD=m;document.querySelectorAll(".bfx").forEach(g=>g.innerHTML=FACE[m]);const f=$("bfab"),p=$("botp"),l=$("bmood");if(f)f.dataset.m=m;if(p)p.dataset.m=m;if(l)l.textContent=MLAB[m]}
-function botMood(m,hold){setMood(m);clearTimeout(btm);if(!hold)btm=setTimeout(()=>setMood("happy"),7000)}
-function bubble(t){const b=$("bbl");if(!b||$("botp").classList.contains("open"))return;b.textContent=t;b.style.display="block";clearTimeout(bbt);bbt=setTimeout(()=>b.style.display="none",8000)}
+const vface=()=>$("botp").classList.contains("open")?document.querySelector(".bh .botface"):$("bfab");
+function paint(){const f=F[BMOOD]||F.happy,h=f.e+f.b+(TF!=null?TALK[TF%3]:f.m)+(f.x||"");document.querySelectorAll(".bfx").forEach(g=>g.innerHTML=h);look(LK[0],LK[1])}
+function look(x,y){LK=[x,y];document.querySelectorAll(".bfx .ey").forEach(g=>g.setAttribute("transform","translate("+x+" "+y+")"))}
+function burst(em,el,n=10){const L=$("bfxl");el=el||vface();if(!L||!el)return;const r=el.getBoundingClientRect();if(!r.width)return;const cx=r.left+r.width/2,cy=r.top+r.height/3;
+for(let i=0;i<n;i++){const s=document.createElement("span");s.className="pt";s.textContent=em[i%em.length];s.style.left=cx+"px";s.style.top=cy+"px";s.style.setProperty("--dx",(Math.random()*180-90)+"px");s.style.setProperty("--dy",(-50-Math.random()*120)+"px");s.style.animationDelay=(Math.random()*.25)+"s";L.appendChild(s);setTimeout(()=>s.remove(),1800)}}
+function setMood(m,fx){if(!F[m])m="happy";const ch=m!=BMOOD;BMOOD=m;paint();const f=$("bfab"),p=$("botp"),l=$("bmood");if(f)f.dataset.m=m;if(p)p.dataset.m=m;if(l)l.textContent=MLAB[m];
+if(ch)document.querySelectorAll(".botface").forEach(s=>{s.classList.remove("chg");void s.getBoundingClientRect();s.classList.add("chg")});if(fx&&FXM[m])burst(FXM[m],null,m=="excited"?16:8)}
+function botMood(m,hold){setMood(m,true);clearTimeout(btm);if(!hold)btm=setTimeout(()=>setMood("happy",false),7000)}
+function talk(on){clearInterval(TALKI);TALKI=null;TF=null;if(on){TF=0;TALKI=setInterval(()=>{TF=(TF+1)%3;paint()},150)}paint()}
+function act(){lastAct=Date.now();if(BMOOD=="sleepy"&&!TALKI){botMood("surprised");setTimeout(()=>{if(BMOOD=="surprised")setMood("happy",false)},1300)}}
+function bubble(t){const b=$("bbl");if(!b||$("botp").classList.contains("open"))return;b.textContent=t;b.style.display="block";const f=$("bfab");f.classList.add("wig");setTimeout(()=>f.classList.remove("wig"),1600);clearTimeout(bbt);bbt=setTimeout(()=>b.style.display="none",8000)}
+function poke(){const n=Date.now();POKES=POKES.filter(t=>n-t<2500);POKES.push(n);if(POKES.length>=5){POKES=[];botMood("confused");speak("Whoa, that tickles! 😵‍💫 Shall we get back to studying?")}else botMood(rnd(["laugh","wink","surprised","love","cool"]))}
 function addMsg(r,t){BH.push({r,t});const m=$("bmsg");m.insertAdjacentHTML("beforeend",`<div class="mg ${r}">${bfmt(t)}</div>`);m.scrollTop=m.scrollHeight}
+function cardMsg(h){const m=$("bmsg");m.insertAdjacentHTML("beforeend",`<div class="mg b card">${h}</div>`);m.scrollTop=m.scrollHeight}
 function typing(on){const m=$("bmsg");let d=$("btyp");if(on&&!d){m.insertAdjacentHTML("beforeend",'<div class="mg b dots" id="btyp"><span></span><span></span><span></span></div>');m.scrollTop=m.scrollHeight}else if(!on&&d)d.remove()}
-function botOpen(){$("bbl").style.display="none";botHad=hs;if(!hs){pushH();bp=true}else bp=false;$("botp").classList.add("open");
-if(!bGreeted){bGreeted=true;addMsg("b","Hi! I'm **Studybuddy** 👋 Ask me a study question, or tap a button below for tips, a study plan or advice on your results.");botMood("excited")}else botMood("happy")}
+function speak(t,rxn){BH.push({r:"b",t});const m=$("bmsg");m.insertAdjacentHTML("beforeend",'<div class="mg b"></div>');const el=m.lastElementChild,ws=t.replace(/\*\*/g,"").split(/(\s+)/),step=Math.max(2,Math.ceil(ws.length/70));let i=0;talk(true);
+const iv=setInterval(()=>{i+=step;el.textContent=ws.slice(0,i).join("");m.scrollTop=m.scrollHeight;if(i>=ws.length){clearInterval(iv);el.innerHTML=bfmt(t)+(rxn?'<div class="rx"><button onclick="rx(this,\'up\')" aria-label="Helpful">👍</button><button onclick="rx(this,\'heart\')" aria-label="Love it">❤️</button><button onclick="rx(this,\'lol\')" aria-label="Funny">😂</button><button onclick="rx(this,\'down\')" aria-label="Not helpful">👎</button></div>':"");talk(false);m.scrollTop=m.scrollHeight;clearTimeout(btm);btm=setTimeout(()=>setMood("happy",false),6000)}},45)}
+function rx(b,k){const row=b.parentNode;if(k=="up"){botMood("proud");row.textContent="👍 Glad it helped!"}else if(k=="heart"){botMood("love");row.textContent="❤️ Thank you!"}else if(k=="lol"){botMood("laugh");row.textContent="😂 Happy to make you smile!"}else{botMood("concerned");row.innerHTML='Sorry! <button class="chip" onclick="this.parentNode.textContent=\'…\';botSend(\'Please explain that again more simply, step by step.\')">Explain it simpler</button>'}}
+function botOpen(){act();$("bbl").style.display="none";botHad=hs;if(!hs){pushH();bp=true}else bp=false;$("botp").classList.add("open");
+if(!bGreeted){bGreeted=true;botMood("excited");speak("Hi! I'm **Studybuddy** 👋 Ask me a study question, take a quick quiz, or tap a button below for tips, a study plan or your progress chart.")}else botMood("happy")}
 function botClose(){const p=$("botp");if(p&&p.classList.contains("open")){p.classList.remove("open");bp=false;return true}return false}
 function botX(){if(!botClose())return;if(!botHad){botQuiet=true;skip=true;try{history.back()}catch(e){}setTimeout(()=>{skip=false;botQuiet=false},500)}}
 function botPrompt(q){const l=(H.log||[]).slice(0,8).map(x=>x.t+" "+x.sc+"/"+x.n+" ("+x.d+")").join("; ")||"no exams taken yet";
@@ -480,30 +521,51 @@ const hist=BH.slice(-9,-1).map(m=>(m.r=="u"?"Student: ":"Studybuddy: ")+m.t.slic
 return `You are "Studybuddy", a friendly study bot inside an exam-practice app for HSC (Class XI-XII, Bangladesh) science students. Subjects: Bangla, English, ICT, Higher Math 1st and 2nd paper, Biology 1st and 2nd paper, Chemistry 1st and 2nd paper, Physics 1st and 2nd paper.
 Help with explaining concepts, answering study questions, study plans, exam technique and motivation.
 Rules: reply in the language the student writes in (Bangla, English or mixed). Be warm and concise (under 120 words unless they ask for detail). For maths and science show short steps in plain text (x², √, a/b). If you are not sure, say so. Never invent facts or claim something is a past board question. If the student seems very stressed or hopeless, be kind and suggest talking to a parent, teacher or friend they trust. Do not help cheat in a live exam.
-Choose a facial expression that fits your reply.
-Return ONLY JSON: {"reply":"...","mood":"happy|excited|proud|thinking|concerned|surprised|sleepy"}
+Choose the facial expression that fits your reply: happy (default), excited (great news), proud (praise), thinking (hard problem), concerned (worry or low score), surprised, laugh (a joke), love (thanks or kindness), wink (playful), confused (unclear question), cool (confident tip), determined (a challenge or plan).
+Return ONLY JSON: {"reply":"...","mood":"happy|excited|proud|thinking|concerned|surprised|laugh|love|wink|confused|cool|determined"}
 Student's recent results: ${l}.
 Conversation so far:
 ${hist||"(none)"}
 Student: ${q}`}
 async function botSend(txt){txt=(txt||$("bin").value||"").trim();if(!txt)return;$("bin").value="";addMsg("u",txt.slice(0,1500));
-if(!(window.AI_PROXY||GK())&&!ensureKey()){addMsg("b","I need Google AI to answer questions. Tap 💡 Study tip or 💪 Motivate me for free tips, or add your key and ask again.");botMood("concerned");return}
+if(!(window.AI_PROXY||GK())&&!ensureKey()){speak("I need Google AI to answer questions. Try 🎯 Quick quiz, 📊 My progress chart, 💡 Study tip or 💪 Motivate me, which work without it, or add your key and ask again.");botMood("concerned");return}
 botMood("thinking",true);typing(true);
-try{let r=await gem(botPrompt(txt.slice(0,1500)),[]);if(Array.isArray(r))r=r[0];typing(false);const rp=String((r&&r.reply)||"").trim()||"Hmm, I couldn't find an answer. Try asking in a different way.";addMsg("b",rp);botMood(BOK.includes(r&&r.mood)?r.mood:"happy")}
-catch(e){typing(false);addMsg("b","⚠️ "+aiErr(e));botMood("concerned")}}
-const rnd=a=>a[Math.floor(Math.random()*a.length)];
-function botChip(k){if(k=="tip"){addMsg("u","💡 Study tip");addMsg("b",rnd(TIPS));botMood("happy")}
-else if(k=="mot"){addMsg("u","💪 Motivate me");addMsg("b",rnd(MOTIV));botMood("proud")}
+try{let r=await gem(botPrompt(txt.slice(0,1500)),[]);if(Array.isArray(r))r=r[0];typing(false);const rp=String((r&&r.reply)||"").trim()||"Hmm, I couldn't find an answer. Try asking in a different way.";botMood(BOK.includes(r&&r.mood)?r.mood:"happy",true);speak(rp,true)}
+catch(e){typing(false);botMood("concerned",true);speak("⚠️ "+aiErr(e))}}
+function ctip(i){const t=$("ctip");if(t)t.textContent=CT[i]||"";act()}
+function botChart(){addMsg("u","📊 My progress chart");const l=(H.log||[]).slice(0,8).reverse();
+if(!l.length){botMood("happy");speak("You haven't taken an exam yet. Take a practice test and I'll draw your progress here! 📈");return}
+const W=300,n=l.length,bw=Math.min(28,W/n-8),gap=(W-bw*n)/(n+1),pc=l.map(x=>Math.round(100*x.sc/x.n)),avg=Math.round(pc.reduce((a,b)=>a+b,0)/n);
+const half=Math.max(1,Math.floor(n/2)),fa=pc.slice(0,half),la=pc.slice(-half),tr=Math.round(la.reduce((a,b)=>a+b,0)/la.length-fa.reduce((a,b)=>a+b,0)/fa.length);CT=l.map(x=>x.t+" · "+x.sc+"/"+x.n+" · "+x.d);
+const bars=pc.map((p,i)=>{const h=Math.max(3,p*.9),x=gap+i*(bw+gap),y=100-h,c=p>=80?"#16a34a":p>=50?"#4f46e5":"#f59e0b";return`<g class="bar" onclick="ctip(${i})"><rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="5" fill="${c}" style="animation-delay:${i*70}ms"/><text x="${x+bw/2}" y="${y-4}" font-size="10" text-anchor="middle" fill="currentColor">${p}</text></g>`}).join("");
+cardMsg(`<b>📊 Your last ${n} exam${n>1?"s":""}</b><svg viewBox="0 0 ${W} 112" class="chart"><line x1="0" y1="100" x2="${W}" y2="100" stroke="currentColor" opacity=".25"/>${bars}</svg><div id="ctip" class="mu">Tap a bar for details</div><div>Average: <b>${avg}%</b> ${n>1?(tr>3?"· trending up 📈":tr<-3?"· trending down 📉":"· steady ➖"):""}</div>`);
+botMood(n>1&&tr>3?"excited":avg>=70?"proud":avg>=50?"determined":"concerned",true);
+speak(avg>=70?"Great work! Keep this up. 🌟":avg>=50?"Solid progress. A little more practice on your weak topics will push you higher. 💪":"Every attempt teaches you something. Let's work on the topics you missed. 💙")}
+function botQuiz(first){const all0=all().filter(q=>q.t=="mcq"),sel=all0.filter(q=>!S.sel.size||S.sel.has(q.s)),pool=sel.length?sel:all0;if(first)addMsg("u","🎯 Quick quiz");
+if(!pool.length){speak("I don't have any MCQs yet. Add some in Add Questions!");return}
+const q=rnd(pool),id="qz"+(++QN);QQ[id]=q;botMood("determined");
+cardMsg(`<div class="mu">🎯 Quick quiz · ${esc(SN[q.s])} · Score ${QZ.ok}/${QZ.n}</div><div><b>${esc(q.q)}</b></div>${atts(q)}<div id="${id}">${q.o.map((o,i)=>`<button class="opt" onclick="qzAns('${id}',${i})"><span class="lt">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`)}
+function qzAns(id,i){const q=QQ[id],box=$(id);if(!q||box.dataset.d)return;box.dataset.d=1;const ok=i==q.a;QZ.n++;if(ok)QZ.ok++;
+[...box.children].forEach((b,j)=>{if(j==q.a)b.classList.add("ok");else if(j==i)b.classList.add("no");b.disabled=true});
+box.insertAdjacentHTML("afterend",`<div class="mu" style="margin-top:6px">${ok?"✅ Correct!":"❌ The answer is "+"ABCD"[q.a]+"."} Score ${QZ.ok}/${QZ.n}</div><div style="margin-top:6px"><button class="btn" onclick="botQuiz()">Next question →</button></div>`);
+botMood(ok?(QZ.ok>=3&&QZ.ok==QZ.n?"cool":"excited"):"concerned");const m=$("bmsg");m.scrollTop=m.scrollHeight}
+function botChip(k){if(k=="tip"){addMsg("u","💡 Study tip");botMood("happy");speak(rnd(TIPS))}
+else if(k=="mot"){addMsg("u","💪 Motivate me");botMood("proud");speak(rnd(MOTIV))}
+else if(k=="quiz")botQuiz(true);else if(k=="chart")botChart();
 else if(k=="prog")botSend("Look at my recent results and give me advice on what to improve.");
 else if(k=="plan")botSend("Make me a simple 1-week study plan for HSC science, about 2-3 hours a day.");
 else{$("bin").value="Explain: ";$("bin").focus()}}
-function botReact(p){const m=p>=.8?"excited":p>=.5?"proud":"concerned";botMood(m);bubble(p>=.8?"Fantastic score! 🎉":p>=.5?"Good job! Let's aim even higher next time. 👍":"Don't worry, every mistake is practice. Want some advice? 💪")}
-document.body.insertAdjacentHTML("beforeend",`<button id="bfab" class="fab" data-m="happy" aria-label="Open study bot" onclick="botOpen()">${faceHTML("a")}</button><div id="bbl" class="bbl" style="display:none" onclick="botOpen()"></div>
-<div id="botp" class="botp" data-m="happy" role="dialog" aria-label="Study bot"><div class="bh">${faceHTML("b")}<div class="bt"><b>Studybuddy</b><span id="bmood" class="mu">${MLAB.happy}</span></div><button class="bx" onclick="botX()" aria-label="Close">✕</button></div>
+function botReact(p){const m=p>=.8?"excited":p>=.5?"proud":"determined";botMood(m);bubble(p>=.8?"Fantastic score! 🎉":p>=.5?"Good job! Let's aim even higher next time. 👍":"Don't worry, every mistake is practice. Want some advice? 💪")}
+document.body.insertAdjacentHTML("beforeend",`<div id="bfxl" class="bfxl"></div><button id="bfab" class="fab" data-m="happy" aria-label="Open study bot" onclick="botOpen()">${faceHTML("a")}</button><div id="bbl" class="bbl" style="display:none" onclick="botOpen()"></div>
+<div id="botp" class="botp" data-m="happy" role="dialog" aria-label="Study bot"><div class="bh"><div class="bface" onclick="poke()" title="Poke me!">${faceHTML("b")}</div><div class="bt"><b>Studybuddy</b><span id="bmood" class="mu">${MLAB.happy}</span></div><button class="bx" onclick="botX()" aria-label="Close">✕</button></div>
 <div id="bmsg" class="bm"></div>
-<div class="bc"><button class="chip" onclick="botChip('tip')">💡 Study tip</button><button class="chip" onclick="botChip('prog')">📈 My progress advice</button><button class="chip" onclick="botChip('plan')">🗓️ Study plan</button><button class="chip" onclick="botChip('exp')">📚 Explain a topic</button><button class="chip" onclick="botChip('mot')">💪 Motivate me</button></div>
+<div class="bc"><button class="chip" onclick="botChip('quiz')">🎯 Quick quiz</button><button class="chip" onclick="botChip('chart')">📊 My progress chart</button><button class="chip" onclick="botChip('prog')">📈 Progress advice</button><button class="chip" onclick="botChip('plan')">🗓️ Study plan</button><button class="chip" onclick="botChip('exp')">📚 Explain a topic</button><button class="chip" onclick="botChip('tip')">💡 Study tip</button><button class="chip" onclick="botChip('mot')">💪 Motivate me</button></div>
 <div class="bi"><input id="bin" placeholder="Ask me about your studies…" onkeydown="if(event.key==='Enter')botSend()"><button class="btn" onclick="botSend()">Send</button></div>
 <div class="mu bf">AI can make mistakes. Check important answers with your book or teacher.</div></div>`);
+setMood("happy",false);
+document.addEventListener("pointermove",e=>{const el=vface();if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;look(+(Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/200))*3).toFixed(2),+(Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/200))*2.5).toFixed(2));lastAct=Date.now();if(BMOOD=="sleepy")act()},{passive:true});
+document.addEventListener("pointerdown",act);document.addEventListener("keydown",act);
+setInterval(()=>{if(Date.now()-lastAct>45000&&BMOOD!="sleepy"&&!TALKI&&!$("botp").classList.contains("open")){setMood("sleepy",true);burst(["💤"],null,3)}else if(BMOOD=="happy"&&!TALKI&&Math.random()<.5){look(+(Math.random()*5-2.5).toFixed(1),+(Math.random()*3-1.5).toFixed(1));setTimeout(()=>look(0,0),900)}},4000);
 {const f0=finish;let lastL=(H.log||[])[0];finish=function(){const r=f0.apply(this,arguments);try{const l=(H.log||[])[0];if(l&&l!==lastL){lastL=l;botReact(l.sc/l.n)}}catch(e){}return r}}
 try{const t=localStorage.getItem("th");if(t)document.documentElement.dataset.theme=t}catch(e){}
 function theme(){const r=document.documentElement,c=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=c=="dark"?"light":"dark";r.dataset.theme=n;try{localStorage.setItem("th",n)}catch(e){}}
