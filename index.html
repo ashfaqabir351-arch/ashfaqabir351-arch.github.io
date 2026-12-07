@@ -145,6 +145,9 @@ h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:22px 0 10px}
 .fab[data-m=nervous] svg,.botp[data-m=nervous] .bh svg{animation:shake .2s 12}
 .fab[data-m=tired] svg{animation-duration:7s}
 .c10{background:linear-gradient(135deg,#bbf7d0,#10b981)}
+.updb{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));max-width:520px;margin:0 auto;z-index:130;background:var(--card);border:1px solid var(--pr);border-radius:18px;padding:12px 14px;box-shadow:0 12px 36px rgba(0,0,0,.3);display:none;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.updb.on{display:flex;animation:up .3s both}.updb .ua{display:flex;gap:8px}
+.utoast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:140;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}.utoast.on{opacity:1}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:10px;text-align:center}.tile b{display:block;font-size:22px}
 .ring.sm{width:96px;height:96px;margin:0 10px 0 0;flex:none}.ring.sm span{width:74px;height:74px;font-size:18px}
 .sbr{display:flex;align-items:center;gap:8px;margin:8px 0}.sbr .nm{width:112px;font-size:13px;flex:none}.sbr .tr{flex:1;height:12px;background:var(--bd);border-radius:99px;overflow:hidden}.sbr .tr i{display:block;height:100%;border-radius:99px;transition:width .6s}
@@ -214,7 +217,7 @@ A.innerHTML=`<div class="hero"><button class="tt" title="Switch theme" onclick="
 <button class="chip x" onclick="S.sel=new Set(SUBS.map(x=>x[0]));home()">Select all</button><button class="chip x" onclick="S.sel=new Set();home()">Clear</button></div>
 <h2><span class="sn">3</span>What do you want to do?</h2><div class="grid">
 ${[["pm","MCQ Practice","Instant feedback on each answer"],["pc","CQ Practice","Write your answer, then check the model answer"],["bm","Board MCQ","Practise board-tagged MCQs"],["bc","Board CQ","Practise board-tagged CQs"],["te","Timed Exam","Choose number of questions &amp; minutes"],["mt","Mock Test","Full mixed test with a countdown"],["co","Study Coach","Personal advice, weak subjects, daily goals and a focus timer"],["si","Smart Import","Paste or upload text and it auto-formats into questions"],["aq","Add Questions","Add a question to any subject"],["mq","Manage / Remove","Delete any question from any subject"],["pg","My Progress","See your past scores"]].map(([k,t,d])=>`<button class="card mode" onclick="go('${k}')"><i class="ic c${"pm pc bm bc te mt aq mq pg si co".split(" ").indexOf(k)}">${MI[k]}</i><b>${t}</b><span class="mu">${d}</span></button>`).join("")}</div>
-<p class="mu">Selected: ${S.sel.size?[...S.sel].map(k=>SN[k]).join(", "):"none"} · Questions available: ${pool().length}</p>`}
+<div class="mu" style="text-align:center;margin:16px 0 4px"><button class="chip" onclick="checkUpdate(true)">🔄 Check for updates</button> <span id="vlabel">${window.UPDV?"version "+window.UPDV:""}</span></div><p class="mu">Selected: ${S.sel.size?[...S.sel].map(k=>SN[k]).join(", "):"none"} · Questions available: ${pool().length}</p>`}
 function tg(k){S.sel.has(k)?S.sel.delete(k):S.sel.add(k);home()}
 function msg(t){A.innerHTML=`<div class="card">${t}</div><button class="btn" onclick="home()">← Back</button>`}
 function go(k){
@@ -756,6 +759,30 @@ if(pv){PV=pv;const s=$("as").value,c=$("ac").value,b=$("ab").value,tp=($("atp")|
 const out=await ocrCore(AT.map(a=>a.h||a.d),st);if(out){const x=$("xt");x.value=(x.value?x.value+"\n":"")+out}
 st.textContent=out?"✅ Text extracted. Bangla reading is not perfect, so check and fix the text, then press “Make question”.":"No text found. Try a clearer, straighter photo with good light."}
 catch(e){st.textContent="⚠️ Couldn't read the images. Check your internet connection (needed the first time) and try again."}}
+const UPD_FILES=["index.html","config.js","manifest.json"];
+let updRun=null,updBusy=false,updLater=0,updGo=false;const hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+async function updHash(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(16)}}
+async function updSig(bust){let s="";for(const f of UPD_FILES){try{const r=await fetch(bust?f+"?cb="+Date.now():f,bust?{cache:"no-store"}:{});s+=f+":"+(r.ok?await r.text():"#"+r.status)}catch(e){return null}}return updHash(s)}
+async function updNotes(){try{const r=await fetch("whatsnew.txt?cb="+Date.now(),{cache:"no-store"});if(!r.ok)return"";const t=(await r.text()).trim();return/^\s*</.test(t)?"":t.slice(0,400)}catch(e){return""}}
+function toastU(m){let t=$("utoast");if(!t){document.body.insertAdjacentHTML("beforeend",'<div id="utoast" class="utoast"></div>');t=$("utoast")}t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),3500)}
+function showUpd(notes){let b=$("updb");if(!b){document.body.insertAdjacentHTML("beforeend",'<div id="updb" class="updb" role="status"><div><b>🔄 Update available</b><div id="updn" class="mu"></div></div><div class="ua"><button class="btn" id="updgo" onclick="applyUpdate()">Update now</button><button class="btn g" onclick="updDismiss()">Later</button></div></div>');b=$("updb")}
+$("updn").textContent=notes||"A new version of the app is ready.";$("updn").style.whiteSpace="pre-line";b.classList.add("on");try{botMood("excited");sb("A new version is ready! 🎁",true)}catch(e){}}
+function updDismiss(){const b=$("updb");if(b)b.classList.remove("on");updLater=Date.now()+2*3600e3}
+async function checkUpdate(manual){if(updBusy||updGo)return;updBusy=true;try{
+if(!navigator.onLine){if(manual)toastU("You're offline. Updates need internet.");return}
+try{const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(()=>{})}catch(e){}
+const n=await updSig(true);if(n==null){if(manual)toastU("Couldn't check for updates. Try again later.");return}
+if(updRun==null)updRun=await updSig(false);
+if(n!==updRun){if(!manual&&((typeof E!=="undefined"&&E&&!E.done&&E.left)||Date.now()<updLater))return;showUpd(await updNotes())}
+else if(manual)toastU("You're up to date ✅  (version "+(updRun||"").slice(0,6)+")")}finally{updBusy=false}}
+async function applyUpdate(){updGo=true;const g=$("updgo");if(g){g.disabled=true;g.textContent="Updating…"}
+try{const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update().catch(()=>{});
+const w=reg.waiting;if(w){await new Promise(res=>{const t=setTimeout(res,4000);navigator.serviceWorker.addEventListener("controllerchange",()=>{clearTimeout(t);res()},{once:true});w.postMessage({type:"SKIP"})})}
+const sw=reg.active;if(sw)await new Promise(res=>{const t=setTimeout(res,6000),h=ev=>{if(ev.data&&ev.data.type=="REFRESHED"){clearTimeout(t);navigator.serviceWorker.removeEventListener("message",h);res()}};navigator.serviceWorker.addEventListener("message",h);sw.postMessage({type:"REFRESH"})})}}catch(e){}
+location.reload()}
+setTimeout(async()=>{updRun=await updSig(false);window.UPDV=updRun?updRun.slice(0,6):"";const l=$("vlabel");if(l)l.textContent="version "+window.UPDV;checkUpdate(false)},3000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate(false)});addEventListener("online",()=>checkUpdate(false));setInterval(()=>checkUpdate(false),20*60*1000);
+if(hadCtl&&navigator.serviceWorker)navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!updGo)checkUpdate(false)});
 try{const t=localStorage.getItem("th");if(t)document.documentElement.dataset.theme=t}catch(e){}
 function theme(){const r=document.documentElement,c=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=c=="dark"?"light":"dark";r.dataset.theme=n;try{localStorage.setItem("th",n)}catch(e){}}
 </script>
