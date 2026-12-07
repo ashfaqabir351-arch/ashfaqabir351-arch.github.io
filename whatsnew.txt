@@ -1,0 +1,2 @@
+• Added automatic update notifications
+• You can tap “Check for updates” on the home screen
