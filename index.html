@@ -237,7 +237,7 @@ A.innerHTML=`<div class="bar"><button class="btn g" onclick="leave()">← Back</
 ${q.o.map((o,j)=>{let c="opt";if(lock){if(j==q.a)c+=" ok";else if(j==a)c+=" no"}else if(a==j)c+=" sel";return`<button class="${c}" onclick="pick(${j})"><span class="lt">${"ABCD"[j]}</span><span>${esc(o)}</span></button>`}).join("")}</div>
 <div class="bar"><button class="btn g" onclick="nav(-1)" ${E.i?"":"disabled"}>← Prev</button>
 ${E.i<E.qs.length-1?`<button class="btn" onclick="nav(1)">Next →</button>`:`<button class="btn" onclick="finish()">Submit</button>`}</div><div class="dots">${E.qs.map((_,j)=>`<button class="dot ${j==E.i?"cur":""} ${E.a[j]!=null?"dn":""}" onclick="E.i=${j};drawQ()">${j+1}</button>`).join("")}</div>`}
-function leave(){if(!E||E.done||E.inst||confirm("Leave this exam? Your progress will be lost.")){clearInterval(T);home()}}
+function leave(){if(!E||E.done||E.inst||confirm("Leave this exam? Your progress will be lost.")){clearInterval(T);if(CN)coachBack();else home()}}
 function pick(j){E.a[E.i]=j;drawQ()}
 function nav(d){E.i+=d;drawQ()}
 function finish(){if(E.done)return;E.done=true;clearInterval(T);let sc=0;E.qs.forEach((q,i)=>{if(E.a[i]==q.a)sc++});
@@ -414,13 +414,14 @@ home();
 let hs=false,skip=false;
 function pushH(){if(!hs){try{history.pushState({a:1},"");hs=true}catch(e){}}}
 const H0=home;
-home=function(){if(hs){hs=false;skip=true;try{history.back()}catch(e){}setTimeout(()=>{if(skip){skip=false;H0()}},300);return}return H0.apply(this,arguments)};
+home=function(){if(hs){if(CN){CN=false;hs=false;skip=true;try{history.go(-2)}catch(e){}setTimeout(()=>{if(skip){skip=false;H0()}},300);return}hs=false;skip=true;try{history.back()}catch(e){}setTimeout(()=>{if(skip){skip=false;H0()}},300);return}return H0.apply(this,arguments)};
 ["go","importUI","manage","addQ","prog"].forEach(n=>{const f=window[n];if(typeof f=="function")window[n]=function(){pushH();return f.apply(this,arguments)}});
 addEventListener("popstate",()=>{
-if(skip){skip=false;hs=false;if(botQuiet){botQuiet=false;return}clearInterval(T);H0();return}
+if(skip){skip=false;hs=false;CN=false;if(botQuiet){botQuiet=false;return}clearInterval(T);H0();return}
 hs=false;
 const z=document.querySelector(".zm");if(z){z.remove();pushH();return}if(botClose()){if(botHad)pushH();return}
 if(E&&!E.done&&!E.inst&&E.left&&!confirm("Leave this exam? Your progress will be lost.")){pushH();return}
+if(CN){CN=false;hs=true;clearInterval(T);E=null;coach();return}
 clearInterval(T);H0()});
 let TL=null;
 function loadTess(){return TL||(TL=new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=()=>{TL=null;no(new Error("load"))};document.head.appendChild(s)}))}
@@ -607,7 +608,7 @@ if(/awesome|passed|full marks|great news|পাস|ভালো করেছি/
 let SCR="",lastB=0,qStart=Date.now(),TW=0,obT=null,LT=null;
 const canB=()=>!(E&&!E.done&&E.left)&&Date.now()-lastB>15000;
 function sb(t,force){if((force||canB())&&!$("botp").classList.contains("open")){lastB=Date.now();bubble(t)}}
-function screenKey(){const a=$("app");if(a.querySelector(".hero"))return"home";if(a.querySelector(".ring"))return"result";if(a.querySelector(".pb")&&E)return E.left?"exam":"practice";const t=a.textContent;if(/Study Coach/.test(t))return"coach";if(/CQ Practice/.test(t))return"cq";if(/Smart Import/.test(t))return"import";if(/Manage Questions/.test(t))return"manage";if(/Add Questions/.test(t))return"addq";if(/My Progress/.test(t))return"progress";return"other"}
+function screenKey(){const a=$("app");if(a.querySelector(".hero"))return"home";if(/Study Coach/.test(a.textContent))return"coach";if(a.querySelector(".ring")&&!a.querySelector(".pb"))return"result";if(a.querySelector(".pb")&&E)return E.left?"exam":"practice";const t=a.textContent;if(/Study Coach/.test(t))return"coach";if(/CQ Practice/.test(t))return"cq";if(/Smart Import/.test(t))return"import";if(/Manage Questions/.test(t))return"manage";if(/Add Questions/.test(t))return"addq";if(/My Progress/.test(t))return"progress";return"other"}
 const SM={home:["happy","happy"],practice:["determined","determined","Let's practise! 🎯"],exam:["determined","determined","Good luck! 🍀"],cq:["studious","studious","Take your time on each part ✍️"],import:["studious","happy"],addq:["happy","happy"],manage:["thinking","happy"],progress:["proud","happy","Look how far you've come! 📈"],coach:["studious","happy"]};
 function onScreen(){const s=screenKey();if(s==SCR)return;SCR=s;TW=0;const c=SM[s];if(!c)return;BASE=c[1];botMood(c[0]);if(c[2])sb(c[2],s=="exam")}
 new MutationObserver(()=>{clearTimeout(obT);obT=setTimeout(onScreen,200)}).observe($("app"),{childList:true});onScreen();
@@ -661,9 +662,12 @@ if(dl!=null&&dl>0)R.push({i:"📅",t:dl<=14?"Only "+dl+" days left! Do a timed m
 if(sl!=null&&sl>=2)R.push({i:"😴",t:"It's been "+sl+" days since you studied. Start with a quick 10-question warm-up.",a:["Warm up","coachMini()"]});
 R.push({i:"💡",t:rnd(TIPS)});return R.slice(0,8)}
 function coachPool(){const m=all().filter(q=>q.t=="mcq");return m}
-function coachMini(){const p=coachPool();if(!p.length)return alert("Add some MCQs first.");runMCQ(shuf(p).slice(0,10),10,"Timed Exam",false)}
-function coachPractice(k){const p=coachPool().filter(q=>q.s==k);if(!p.length)return alert("No MCQs for this subject yet. Add some in Add Questions.");runMCQ(shuf(p).slice(0,10),0,"MCQ Practice",true)}
-function coachFix(){const p=coachPool().filter(q=>H.wr[qsig(q)]);if(!p.length){botMood("proud");return alert("No mistakes to fix. Great job! 🎉")}runMCQ(shuf(p).slice(0,15),0,"Fix My Mistakes",true)}
+let CN=false;
+function coachNav(fn){try{history.pushState({a:3},"")}catch(e){}CN=true;hs=true;fn()}
+function coachBack(){if(!CN)return home();E=null;clearInterval(T);try{history.back()}catch(e){CN=false;coach()}}
+function coachMini(){const p=coachPool();if(!p.length)return alert("Add some MCQs first.");coachNav(()=>runMCQ(shuf(p).slice(0,10),10,"Timed Exam",false))}
+function coachPractice(k){const p=coachPool().filter(q=>q.s==k);if(!p.length)return alert("No MCQs for this subject yet. Add some in Add Questions.");coachNav(()=>runMCQ(shuf(p).slice(0,10),0,"MCQ Practice",true))}
+function coachFix(){const p=coachPool().filter(q=>H.wr[qsig(q)]);if(!p.length){botMood("proud");return alert("No mistakes to fix. Great job! 🎉")}coachNav(()=>runMCQ(shuf(p).slice(0,15),0,"Fix My Mistakes",true))}
 function setGoal(v){lss("dg",String(Math.max(1,Math.min(500,+v||10))));const y=scrollY;coach();scrollTo(0,y)}
 function setED(v){lss("ed",v||"");const y=scrollY;coach();scrollTo(0,y)}
 function coachAI(){botOpen();botSend("Act as my study coach. Using my study stats, tell me my 3 biggest weaknesses, what to do this week, and a simple daily routine. Be specific and encouraging.")}
@@ -696,6 +700,9 @@ wrap("go",f=>function(k){if(k=="co")return coach();return f.apply(this,arguments
 wrap("runMCQ",f=>function(){const r=f.apply(this,arguments);if(E)E.t0=Date.now();return r});
 wrap("finish",f=>function(){const r=f.apply(this,arguments);try{if(E&&E.done&&!E._rec){E._rec=1;track(E.qs,E.a,(Date.now()-(E.t0||Date.now()))/1000)}}catch(e){}return r});
 wrap("qzAns",f=>function(id,i){const b=$(id),first=b&&!b.dataset.d,q=QQ[id],r=f.apply(this,arguments);if(first&&q)track([q],[i],0);return r});
+const IDLE_MOODS=["wink","laugh","love","cool","silly","shy","thinking","proud","excited","surprised","determined","studious","confused","celebrate"];
+function idleLoop(){setTimeout(()=>{try{const exam=E&&!E.done&&E.left;if(!TALKI&&!exam&&BMOOD!="sleepy"&&!$("botp").classList.contains("open")){const m=rnd(IDLE_MOODS.filter(x=>x!=BMOOD));setMood(m,false);setTimeout(()=>{if(BMOOD==m&&!TALKI)setMood(BASE,false)},2200+Math.random()*1300)}}catch(e){}idleLoop()},3500+Math.random()*4500)}
+idleLoop();
 {const f0=finish;let lastL=(H.log||[])[0];finish=function(){const r=f0.apply(this,arguments);try{const l=(H.log||[])[0];if(l&&l!==lastL){lastL=l;botReact(l.sc/l.n)}}catch(e){}return r}}
 function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
 function otsu(g){const h=new Int32Array(256);for(let i=0;i<g.length;i++)h[g[i]]++;let sum=0;const N=g.length;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,mx=-1,th=127;for(let t=0;t<256;t++){wB+=h[t];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=t*h[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>mx){mx=v;th=t}}return th}
