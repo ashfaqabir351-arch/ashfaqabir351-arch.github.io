@@ -216,7 +216,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const all=()=>[...BANK.map((q,i)=>({...q,k:"b"+i})),...U.map((q,i)=>({...q,k:"u"+i}))].filter(q=>!(H.hid||[]).includes(q.k));
 const pool=(t,board)=>all().filter(q=>S.sel.has(q.s)&&(q.c==0||q.c==S.cls)&&(!t||q.t==t)&&(!board||q.b));
-function home(){clearInterval(T);E=null;S.view="home";
+function home(){window.scrollTo(0,0);clearInterval(T);E=null;S.view="home";
 A.innerHTML=`<div class="hero"><button class="tt" title="Switch theme" onclick="theme()">🌓</button><h1>📚 HSC Science Study App</h1><p>MCQ, CQ, board questions, timed exams &amp; mock tests</p><div class="stats"><div class="st"><b>${all().length}</b>questions</div><div class="st"><b>${S.sel.size}</b>subjects selected</div><div class="st"><b>${(H.log||[]).length}</b>exams taken</div></div></div>
 <h2><span class="sn">1</span>Choose your class</h2><div class="chips seg">${["11","12"].map(c=>`<button class="chip ${S.cls==c?"on":""}" onclick="S.cls='${c}';home()">Class ${c=="11"?"XI":"XII"}</button>`).join("")}</div>
 <h2><span class="sn">2</span>Pick subjects <span class="mu">(one or more)</span></h2><div class="sg">${SUBS.map(([k,n])=>`<button class="chip ${S.sel.has(k)?"on":""}" onclick="tg('${k}')"><i>${IC[k]}</i><span>${n}</span></button>`).join("")}
@@ -431,6 +431,7 @@ hs=false;
 const z=document.querySelector(".zm");if(z){z.remove();pushH();return}if(botClose()){if(botHad)pushH();return}
 if(E&&!E.done&&!E.inst&&E.left&&!confirm("Leave this exam? Your progress will be lost.")){pushH();return}
 if(CN){CN=false;hs=true;clearInterval(T);E=null;coach();return}
+if(SUBST.length){const f=SUBST.pop();hs=true;f();return}
 clearInterval(T);H0()});
 let TL=null;
 function loadTess(){return TL||(TL=new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=()=>{TL=null;no(new Error("load"))};document.head.appendChild(s)}))}
@@ -753,7 +754,10 @@ function ptCell(z){return z}
 function ptColour(z){const c=ptCat(z);return PTC[c]||(c=="non-metal"?PTC["non-metal"]:"#e5e7eb")}
 function ptPos(z){if(z>=57&&z<=71)return{r:9,c:z-57+3};if(z>=89&&z<=103)return{r:10,c:z-89+3};const per=ptPeriod(z);const g=ptGroup(z);let c=parseInt(g,10);if(isNaN(c))c=3;return{r:per,c}}
 function ptState2(z){return ptState(PT[z-1])}
-function ptTable(){pushH();const legend=Object.keys(PTC).map(k=>`<span class="chip" style="background:${PTC[k]};color:#1f2937;border:0;cursor:default">${esc(k)}</span>`).join(" ");
+let SUBST=[];
+function subGo(back){try{history.pushState({sub:SUBST.length+1},"")}catch(e){}SUBST.push(back);hs=true}
+function subBack(){if(SUBST.length){try{history.back()}catch(e){}}else home()}
+function ptTable(){window.scrollTo(0,0);pushH();const legend=Object.keys(PTC).map(k=>`<span class="chip" style="background:${PTC[k]};color:#1f2937;border:0;cursor:default">${esc(k)}</span>`).join(" ");
 let cells="";for(const e of PT){const z=e[0],pos=ptPos(z);cells+=`<button class="ptc" data-z="${z}" style="grid-row:${pos.r};grid-column:${pos.c};background:${ptColour(z)}" onclick="ptDetail(${z})"><small>${z}</small><b>${esc(e[1])}</b></button>`}
 A.innerHTML=`<div class="bar"><button class="btn g" onclick="home()">← Back</button><b>⚛️ Periodic Table</b><span></span></div>
 <div class="mu" style="margin:8px 0">Tap any element for full information. Colours show the group type.</div>
@@ -770,9 +774,9 @@ sh.forEach((cnt,i)=>{const r=18+i*(62/Math.max(1,n-1||1));orbits+=`<circle cx="$
 for(let k=0;k<cnt;k++){const a=(k/cnt)*Math.PI*2-Math.PI/2;dots+=`<circle cx="${(C+r*Math.cos(a)).toFixed(1)}" cy="${(C+r*Math.sin(a)).toFixed(1)}" r="4" fill="#2563eb"/>`}});
 const nuc=`<circle cx="${C}" cy="${C}" r="16" fill="${col}" stroke="#1f2937" stroke-width="1.5"/><text x="${C}" y="${C-1}" font-size="10" text-anchor="middle" fill="#111827" font-weight="800">${z}p</text><text x="${C}" y="${C+10}" font-size="9" text-anchor="middle" fill="#111827">${nn!==undefined?nn+"n":""}</text>`;
 return `<svg viewBox="0 0 ${W} ${W}" width="180" height="180" aria-label="Bohr model of element ${z}">${orbits}${dots}${nuc}</svg>`}
-function ptDetail(z){const e=PT[z-1];pushH();const nn=NEUT[z];const gr=ptGroup(z);
+function ptDetail(z){window.scrollTo(0,0);const e=PT[z-1];subGo(ptTable);const nn=NEUT[z];const gr=ptGroup(z);
 const stat=(a,b)=>`<div class="tile"><b style="font-size:18px">${b}</b><span class="mu">${a}</span></div>`;
-A.innerHTML=`<div class="bar"><button class="btn g" onclick="ptTable()">← Table</button><b>${esc(e[2])}</b><span></span></div>
+A.innerHTML=`<div class="bar"><button class="btn g" onclick="subBack()">← Table</button><b>${esc(e[2])}</b><span></span></div>
 <div class="card big" style="background:${ptColour(z)};color:#111827"><div style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap">${bohrSVG(z,ptColour(z))}<div style="font-size:64px;font-weight:800;line-height:1">${esc(e[1])}</div></div><h2 style="margin:4px 0">${esc(e[2])}</h2><div>Atomic number ${z}</div><div class="mu" style="color:#1f2937">Bohr model: nucleus with protons (p) and neutrons (n), electrons in shells</div></div>
 <div class="tiles" style="grid-template-columns:repeat(3,1fr);margin-top:8px">${stat("Protons",z)}${stat("Electrons",z)}${stat("Neutrons",nn!==undefined?nn:"n/a")}${stat("Period",ptPeriod(z))}${stat("Group",gr)}${stat("State",ptState2(z).split(" (")[0])}</div>
 <div class="card" style="margin-top:8px"><b>Type</b><div>${esc(ptType(z))}</div></div>
@@ -789,7 +793,7 @@ const LABA=[{"a": "Na", "b": "Cl", "name": "Sodium + Chlorine", "eq": "2Na + Cl�
 
 const LABSYM={Na:"Sodium",Mg:"Magnesium",Fe:"Iron",Cu:"Copper",Ca:"Calcium",H:"Hydrogen",Cl:"Chlorine",Al:"Aluminium",S:"Sulfur",O:"Oxygen",C:"Carbon"};
 function labFind(a,b){return LABA.find(x=>(x.a==a&&x.b==b)||(x.a==b&&x.b==a))}
-function renderLab(){pushH();const opts=Object.keys(LABSYM).map(k=>`<option value="${k}">${LABSYM[k]} (${k})</option>`).join("");
+function renderLab(){window.scrollTo(0,0);pushH();const opts=Object.keys(LABSYM).map(k=>`<option value="${k}">${LABSYM[k]} (${k})</option>`).join("");
 LSEL=[];A.innerHTML=`<div class="bar"><button class="btn g" onclick="home()">← Back</button><b>🥼 Virtual Lab</b><span></span></div>
 <div class="card" style="border-color:#f59e0b"><b>Virtual demonstration only.</b><div class="mu">Only the approved reactions below are shown. No real experiment steps, quantities or handling are given. Real experiments must be done with a teacher in a school lab.</div></div>
 <h2>1. Choose two reactants</h2><div class="card"><div class="mu">Tap an element to select it. Tap again to remove it. Choose two.</div>
@@ -823,8 +827,8 @@ function labQuiz(){const pick=LABA[Math.floor(Math.random()*LABA.length)];const 
 $("lbQ").innerHTML=`<div><b>${pick.name}</b> is mixed. What happens?</div>${opts.map((o,i)=>`<button class="opt" onclick="labAns(this,${JSON.stringify(o).replace(/"/g,'&quot;')})">${esc(o)}</button>`).join("")}<div id="lbF" class="mu" style="margin-top:6px"></div>`}
 function labAns(btn,o){if(!LBQ)return;const ok=o==LBQ.ans;$("lbF").textContent=ok?"✅ Correct!":"❌ Not quite. The answer is: "+LBQ.ans;botMood(ok?"excited":"concerned")}
 function labCheck(){const r=labBalance($("lbe").value);$("lbo2").innerHTML=`<div style="color:${r.ok?"var(--ok)":"var(--no)"}">${esc(r.msg)}</div>`}
-function renderChemRx(){pushH();A.innerHTML=`<div class="bar"><button class="btn g" onclick="home()">← Back</button><b>⚗️ Chemical Reactions</b><span></span></div><div class="mu" style="margin:8px 0">Tap a product to see the main reactions behind it.</div><div class="grid">${PRODS.map((p,i)=>`<button class="card mode" onclick="prodShow(${i})"><i class="ic" style="width:64px;height:64px;padding:4px;display:grid;place-items:center;background:linear-gradient(135deg,#fecaca,#f87171)">${pIcon(p,56)}</i><b>${esc(p.n)}</b></button>`).join("")}</div>`}
-function prodShow(i){const p=PRODS[i];pushH();A.innerHTML=`<div class="bar"><button class="btn g" onclick="renderChemRx()">← Products</button><b>${p.i} ${esc(p.n)}</b><span></span></div>
+function renderChemRx(){window.scrollTo(0,0);pushH();A.innerHTML=`<div class="bar"><button class="btn g" onclick="home()">← Back</button><b>⚗️ Chemical Reactions</b><span></span></div><div class="mu" style="margin:8px 0">Tap a product to see the main reactions behind it.</div><div class="grid">${PRODS.map((p,i)=>`<button class="card mode" onclick="prodShow(${i})"><i class="ic" style="width:64px;height:64px;padding:4px;display:grid;place-items:center;background:linear-gradient(135deg,#fecaca,#f87171)">${pIcon(p,56)}</i><b>${esc(p.n)}</b></button>`).join("")}</div>`}
+function prodShow(i){window.scrollTo(0,0);const p=PRODS[i];subGo(renderChemRx);A.innerHTML=`<div class="bar"><button class="btn g" onclick="subBack()">← Products</button><b>${p.i} ${esc(p.n)}</b><span></span></div>
 <div class="card big"><div>${pIcon(p,120)}</div><h2>${esc(p.n)}</h2></div>
 <div class="card"><div class="mu">Full reaction</div>${p.f.map(x=>`<div style="font-size:18px;font-weight:700;margin:6px 0">${esc(x)}</div>`).join("")}</div><h2>Compounds in this reaction</h2>${speciesOf(p.f).map(s=>cmpDesc(s)).filter(Boolean).map(c=>`<div class="card"><b style="font-size:18px">${esc(c.f)}</b>${c.name?` = ${esc(c.name)}`:""}<div class="mu">Made of: ${esc(c.comp)}</div></div>`).join("")}<h2>Elements in this reaction</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${elsOf(p.f).map(e=>`<div class="card" style="text-align:center;padding:10px"><b style="font-size:22px">${e[1]}</b><div>= ${esc(e[2])}</div></div>`).join("")}</div><h2>How it is made (reactions)</h2>${p.s.map((x,k)=>`<div class="card"><span class="tag">Step ${k+1}</span><p>${esc(x)}</p></div>`).join("")}
 <h2>Uses</h2><div class="card">${esc(p.u)}</div><div class="mu" style="margin-top:10px">These are textbook reactions for learning. They are not lab or factory instructions.</div>`}
@@ -883,7 +887,7 @@ if(SP.left<=0)SP.left=SP.min*60;SP.run=true;SP.end=Date.now()+SP.left*1000;clear
 SP.iv=setInterval(()=>{SP.left=Math.max(0,Math.round((SP.end-Date.now())/1000));if(SP.left<=0){spPause();vibStart();try{sb("Study time is up! Take a break ☕",true)}catch(e){}botMood("celebrate")}spDraw()},500);spDraw()}
 function spReset(){vibStop();spPause();SP.left=SP.min*60;spDraw()}
 function spSetMin(v){SP.min=Math.max(1,Math.min(300,+v||30));if(!SP.run)SP.left=SP.min*60;spDraw()}
-function renderMyPlan(){const cur=(myPlan()||[]);pushH();const days=[0,1,2,3,4,5,6].map(i=>normDay(cur[i]));
+function renderMyPlan(){window.scrollTo(0,0);const cur=(myPlan()||[]);pushH();const days=[0,1,2,3,4,5,6].map(i=>normDay(cur[i]));
 A.innerHTML=`<div class="bar"><button class="btn g" onclick="home()">← Back</button><b>📝 My 7-Day Routine</b><span></span></div>
 <div class="mu" style="margin:8px 0">Set each day's subjects, focus time and questions. Aero shows this routine when you ask for your plan.</div>
 <div class="card big"><b>⏱️ Study timer</b><div id="spT" class="pmt">${spFmt(SP.left)}</div><div class="row" style="justify-content:center;align-items:center"><input type="number" id="spM" min="1" max="300" value="${SP.min}" style="max-width:90px" onchange="spSetMin(this.value)"><span class="mu">minutes</span></div><div class="row" style="margin-top:8px"><button class="btn" id="spB" onclick="spToggle()">${SP.run?"Pause":"Start"}</button><button class="btn g" onclick="spReset()">Reset</button></div><div class="mu" style="margin-top:6px">The phone vibrates when time is up, until you tap Stop alarm.</div></div>
@@ -907,7 +911,7 @@ function botReact(p){const first=(H.log||[]).length==1&&p>=.3,m=p>=1||first?"cel
 document.body.insertAdjacentHTML("beforeend",`<div id="bfxl" class="bfxl"></div><button id="bfab" class="fab" data-m="happy" aria-label="Open study bot" onclick="botOpen()">${faceHTML("a")}</button><div id="bbl" class="bbl" style="display:none" onclick="botOpen()"></div>
 <div id="botp" class="botp" data-m="happy" role="dialog" aria-label="Study bot"><div class="bh"><div class="bface" onclick="poke()" title="Poke me!">${faceHTML("b")}</div><div class="bt"><b>Aero</b><span id="bmood" class="mu">${MLAB.happy}</span></div><button class="bx" onclick="botX()" aria-label="Close">✕</button></div>
 <div id="bmsg" class="bm"></div>
-<div class="bc"><button class="chip" onclick="botChip('coach')">🎓 Study Coach</button><button class="chip" onclick="botChip('quiz')">🎯 Quick quiz</button><button class="chip" onclick="botChip('chart')">📊 My progress chart</button><button class="chip" onclick="botChip('prog')">📈 Progress advice</button><button class="chip" onclick="botChip('plan')">🗓️ Study plan</button><button class="chip" onclick="botChip('exp')">📚 Explain a topic</button><button class="chip" onclick="botChip('tip')">💡 Study tip</button><button class="chip" onclick="botChip('mot')">💪 Motivate me</button></div>
+<div class="bc"><button class="chip" onclick="botChip('coach')">🎓 Study Coach</button><button class="chip" onclick="botChip('quiz')">🎯 Quick quiz</button><button class="chip" onclick="botChip('chart')">📊 My progress chart</button><button class="chip" onclick="botChip('prog')">📈 Progress advice</button><button class="chip" onclick="botChip('plan')">🗓️ Study plan</button><button class="chip" onclick="botChip('tip')">💡 Study tip</button><button class="chip" onclick="botChip('mot')">💪 Motivate me</button></div>
 <div class="bi"><input id="bin" placeholder="Ask me about your studies…" onkeydown="if(event.key==='Enter')botSend()"><button class="btn" onclick="botSend()">Send</button></div>
 <div class="mu bf">AI can make mistakes. Check important answers with your book or teacher.</div></div>`);
 setMood(BASE,false,true);
@@ -1001,7 +1005,7 @@ if(was=="f"){cinit();H.fs++;const d=H.dy[ds(new Date())]=H.dy[ds(new Date())]||{
 function pmReset(){vibStop();pmStop();PM.left=PM.len[PM.m];pmShow()}
 function wtip(i){const w=$("wtip");if(w)w.textContent=WK[i]||"";act()}
 let WK=[];
-function coach(){pushH();cinit();const T=tot(),acc=T.n?Math.round(100*T.c/T.n):0,sk=streak(),goal=getGoal(),today=(H.dy[ds(new Date())]||{n:0}).n,gp=Math.min(100,Math.round(100*today/goal)),ed=getED(),dl=ed?Math.ceil((new Date(ed)-new Date())/864e5):null,wc=Object.keys(H.wr).length;
+function coach(){window.scrollTo(0,0);pushH();cinit();const T=tot(),acc=T.n?Math.round(100*T.c/T.n):0,sk=streak(),goal=getGoal(),today=(H.dy[ds(new Date())]||{n:0}).n,gp=Math.min(100,Math.round(100*today/goal)),ed=getED(),dl=ed?Math.ceil((new Date(ed)-new Date())/864e5):null,wc=Object.keys(H.wr).length;
 const ss=subjStats().sort((a,b)=>(a.acc==null)-(b.acc==null)||(a.acc||0)-(b.acc||0));
 const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
 const vals=days.map(d=>(H.dy[ds(d)]||{n:0}).n),mx=Math.max(goal,...vals);WK=days.map((d,i)=>d.toLocaleDateString("en",{weekday:"short",day:"numeric",month:"short"})+": "+vals[i]+" question"+(vals[i]==1?"":"s")+((H.dy[ds(d)]||{}).f?" · "+H.dy[ds(d)].f+" min focus":""));
