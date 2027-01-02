@@ -677,12 +677,12 @@ function speakOne(c,lg){const u=new SpeechSynthesisUtterance(c);u.lang=({bn:"bn-
 let ESPP=null;
 function espLoad(){if(!ESPP){ESPP=import("./espeak-ng.js").then(mod=>mod.default({locateFile:f=>"./"+f})).then(m=>{const w=new m.eSpeakNGWorker();window.ESPW=w;return w}).catch(e=>{ESPP=null;throw e})}return ESPP}
 function espVoice(lg){return({bn:"bn",hi:"hi",ur:"ur",ar:"ar",en:"en-us"})[lg]||"en-us"}
-function espSynth(text,lg,w){const parts=[];try{w.set_voice(espVoice(lg))}catch(e){}try{w.set_rate(Math.round(165*(VT.rate||1)))}catch(e){}try{w.set_pitch(Math.round(50*(VT.pitch||1)))}catch(e){}
-w.synthesize(text,a=>{parts.push(a);return 0});const n=parts.reduce((s,c)=>s+c.length,0);const out=new Float32Array(n);let o=0;parts.forEach(c=>{for(let i=0;i<c.length;i++)out[o++]=c[i]/32768});return{data:out,sr:w.get_samplerate()}}
+function espSynth(text,lg,w){const parts=[];try{w.set_voice(espVoice(lg))}catch(e){}try{w.set_rate(Math.round(150*(VT.rate||1)))}catch(e){}try{w.set_pitch(Math.round(50*(VT.pitch||1)))}catch(e){}
+w.synthesize(text,a=>{parts.push(a);return 0});const n=parts.reduce((s,c)=>s+c.length,0);const out=new Float32Array(n);let o=0;parts.forEach(c=>{for(let i=0;i<c.length;i++)out[o++]=c[i]/32768});let pk=0;for(let i=0;i<out.length;i++){const a=Math.abs(out[i]);if(a>pk)pk=a}if(pk>0){const g=0.9/pk;for(let i=0;i<out.length;i++)out[i]*=g}return{data:out,sr:w.get_samplerate()}}
 function planOf(items){let chunks=[];(items||[]).forEach(t=>{if(t)speakChunks(t).forEach(c=>chunks.push(c))});return chunks.map(c=>{const lg=(VT.lang&&VT.lang!="auto")?VT.lang:detectLang(c);return{c,lg}})}
 async function aeroPlayBuiltin(plan,tok,w){const ctx=actx();if(!ctx)throw new Error("no audio");window.SPEAKCHAIN=true;try{talk(true)}catch(e){}
 try{for(const it of plan){if(tok!==SPEAKTOK||!VOICE_ON)break;const s=espSynth(it.c,it.lg,w);if(!s.data.length)continue;const buf=ctx.createBuffer(1,s.data.length,s.sr);buf.copyToChannel(s.data,0);
-await new Promise(res=>{const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);window.CURSRC=src;src.onended=res;src.start()})}}catch(e){}
+await new Promise(res=>{const src=ctx.createBufferSource();src.buffer=buf;const gn=ctx.createGain();gn.gain.value=1.4;src.connect(gn);gn.connect(ctx.destination);window.CURSRC=src;src.onended=res;src.start()})}}catch(e){}
 window.SPEAKCHAIN=false;window.CURSRC=null;mouthStop()}
 function stopSpeech(){try{++SPEAKTOK}catch(e){}try{if(window.CURSRC)window.CURSRC.stop()}catch(e){}try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}window.SPEAKCHAIN=false;try{talk(false)}catch(e){}}
 function mouthStop(){if(!TYPINGF&&!window.SPEAKCHAIN){try{talk(false)}catch(e){}}}
